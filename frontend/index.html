@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sadat Energy & Versorgung GmbH — KI-Triage</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .badge-ai { background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    button.preset { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    button.preset:hover { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 12px; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+    button.submit { margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .lane-pill { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 12px; }
+    .AUTO_LOG { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid var(--ok); }
+    .HUMAN_REVIEW { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid var(--warn); }
+    .EMERGENCY { background: rgba(239,68,68,0.25); color: #f87171; border: 1px solid var(--danger); }
+    .reply-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; white-space: pre-wrap; line-height: 1.5; font-size: 0.92rem; }
+    .meta { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Sadat Energy &amp; Versorgung GmbH</h1>
+        <div class="meta">Kundenmeldung &amp; Zählerstand-Triage (n8n + Groq KI)</div>
+      </div>
+      <span class="badge-ai">Live KI-Routing</span>
+    </header>
+
+    <div class="presets">
+      <button class="preset" type="button" onclick="loadPreset('normal')">1. Normaler Zählerstand (AUTO_LOG)</button>
+      <button class="preset" type="button" onclick="loadPreset('anomaly')">2. Anomalie / Sprung (HUMAN_REVIEW)</button>
+      <button class="preset" type="button" onclick="loadPreset('emergency')">3. Gasgeruch Notfall (EMERGENCY)</button>
+    </div>
+
+    <div class="grid">
+      <form class="card" id="triageForm">
+        <label for="webhookUrl">Webhook URL</label>
+        <input id="webhookUrl" type="url" value="http://localhost:5678/webhook/utility-triage" required />
+
+        <label for="customerId">Kundennummer</label>
+        <input id="customerId" type="text" value="CUST-101" required />
+
+        <label for="meterNumber">Zählernummer</label>
+        <input id="meterNumber" type="text" value="1ESY1160458921" required />
+
+        <label for="utilityType">Sparte</label>
+        <select id="utilityType">
+          <option value="Strom">Strom</option>
+          <option value="Gas">Gas</option>
+          <option value="Wasser">Wasser</option>
+        </select>
+
+        <label for="reportedValue">Abgelesener Wert</label>
+        <input id="reportedValue" type="number" step="any" value="14480.5" required />
+
+        <label for="message">Kundennachricht</label>
+        <textarea id="message" rows="3" required>Hier ist mein aktueller Zählerstand.</textarea>
+
+        <button class="submit" id="submitBtn" type="submit">An KI-Triage senden</button>
+      </form>
+
+      <div class="card" id="resultCard">
+        <div class="meta">Noch keine Anfrage gesendet. Wählen Sie einen Preset-Fall oder senden Sie das Formular ab.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const presets = {
+      normal: {
+        customerId: "CUST-101",
+        meterNumber: "1ESY1160458921",
+        utilityType: "Strom",
+        reportedValue: 14480.5,
+        message: "Hier ist mein aktueller Zählerstand."
+      },
+      anomaly: {
+        customerId: "CUST-204",
+        meterNumber: "2GAS8839201144",
+        utilityType: "Gas",
+        reportedValue: 9999,
+        message: "Bitte Zählerstand verbuchen."
+      },
+      emergency: {
+        customerId: "CUST-309",
+        meterNumber: "2GAS8839201144",
+        utilityType: "Gas",
+        reportedValue: 4835,
+        message: "Hilfe, es riecht stark nach Gas im Keller!"
+      }
+    };
+
+    function loadPreset(key) {
+      const p = presets[key];
+      document.getElementById("customerId").value = p.customerId;
+      document.getElementById("meterNumber").value = p.meterNumber;
+      document.getElementById("utilityType").value = p.utilityType;
+      document.getElementById("reportedValue").value = p.reportedValue;
+      document.getElementById("message").value = p.message;
+    }
+
+    document.getElementById("triageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const resultCard = document.getElementById("resultCard");
+      const url = document.getElementById("webhookUrl").value.trim();
+
+      const payload = {
+        company: "Sadat Energy & Versorgung GmbH",
+        customer_id: document.getElementById("customerId").value.trim(),
+        meter_number: document.getElementById("meterNumber").value.trim(),
+        utility_type: document.getElementById("utilityType").value,
+        reported_value: Number(document.getElementById("reportedValue").value),
+        message: document.getElementById("message").value.trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = "KI klassifiziert...";
+      resultCard.innerHTML = '<div class="meta">Anfrage wird an n8n + Groq gesendet...</div>';
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const lane = data.route_lane || "HUMAN_REVIEW";
+        resultCard.innerHTML = `
+          <span class="lane-pill ${lane}">${lane}</span>
+          <div><strong>Ticket:</strong> ${data.ticket_id || "-"} | <strong>Anomalie:</strong> ${data.anomaly_flag ? "Ja" : "Nein"}</div>
+          <div class="meta"><strong>KI-Begründung:</strong> ${data.reason || "-"}</div>
+          <label>Entwurf Kundenantwort (Deutsch)</label>
+          <div class="reply-box">${data.draft_response_de || ""}</div>
+        `;
+      } catch (err) {
+        resultCard.innerHTML = `<div style="color:#f87171;"><strong>Fehler:</strong> ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "An KI-Triage senden";
+      }
+    });
+  </script>
+</body>
+</html>
