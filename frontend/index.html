@@ -3,143 +3,685 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sadat Energy & Versorgung GmbH — KI-Triage</title>
+  <title>Sadat Energy &amp; Versorgung GmbH – Kundenportal &amp; KI-Zählerservice</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --petrol: #004f7c;
+      --petrol-dark: #00395b;
+      --petrol-light: #e8f3f9;
+      --orange: #ea6a1a;
+      --orange-hover: #d45a0f;
+      --bg: #ffffff;
+      --surface: #f7f9fb;
+      --border: #d5e0e8;
+      --text: #1c2b36;
+      --muted: #5a6d7c;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .badge-ai { background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    button.preset { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
-    button.preset:hover { border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 12px; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
-    button.submit { margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 700; font-size: 1rem; cursor: pointer; }
-    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .lane-pill { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 12px; }
-    .AUTO_LOG { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid var(--ok); }
-    .HUMAN_REVIEW { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid var(--warn); }
-    .EMERGENCY { background: rgba(239,68,68,0.25); color: #f87171; border: 1px solid var(--danger); }
-    .reply-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; white-space: pre-wrap; line-height: 1.5; font-size: 0.92rem; }
-    .meta { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Top utility strip */
+    .top-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 6px 24px;
+    }
+    .top-strip-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .top-strip span strong { color: var(--petrol); }
+
+    /* Main Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--petrol);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      position: relative;
+    }
+    .brand-mark::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      border: 2px solid #fff;
+    }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      color: var(--petrol);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--petrol);
+    }
+    .nav-links span.active {
+      color: var(--orange);
+      font-weight: 700;
+      border-bottom: 2px solid var(--orange);
+      padding-bottom: 4px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--petrol) 0%, var(--petrol-dark) 100%);
+      color: #ffffff;
+      padding: 36px 24px;
+    }
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .hero h2 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero h2 span { color: #ffb380; }
+    .hero p {
+      font-size: 0.98rem;
+      opacity: 0.92;
+      max-width: 600px;
+    }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .hero-card h3 {
+      color: #ffb380;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .hero-card p { font-size: 0.86rem; }
+
+    /* Orange Info Strip (like Hertener Stadtwerke Ablesung bar) */
+    .orange-banner {
+      background: var(--orange);
+      color: #ffffff;
+      padding: 14px 24px;
+    }
+    .orange-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .orange-inner strong { font-size: 0.98rem; }
+
+    /* Main Workspace */
+    main {
+      max-width: 1160px;
+      margin: 34px auto 60px;
+      padding: 0 24px;
+    }
+    .section-intro {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .section-intro h2 {
+      color: var(--petrol);
+      font-size: 1.65rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .section-intro p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(0, 79, 124, 0.06);
+    }
+    .card-title {
+      color: var(--petrol);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Utility Icon Selector (Strom / Gas / Wasser) */
+    .utility-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .util-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .util-btn .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #dceaf3;
+      color: var(--petrol);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 6px;
+      font-size: 1.15rem;
+      transition: all 0.18s ease;
+    }
+    .util-btn.active {
+      border-color: var(--petrol);
+      background: var(--petrol-light);
+      color: var(--petrol);
+    }
+    .util-btn.active .icon-circle {
+      background: var(--petrol);
+      color: #ffffff;
+    }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 14px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--petrol);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.93rem;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    textarea {
+      border-radius: 18px;
+      min-height: 92px;
+      resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--petrol);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+    .submit-btn:hover { background: var(--orange-hover); }
+    .submit-btn:disabled { opacity: 0.65; cursor: wait; }
+
+    .webhook-toggle {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .webhook-toggle summary {
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .webhook-toggle input {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      background: var(--surface);
+    }
+
+    /* Customer Email Response Display */
+    .email-window {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .email-header {
+      background: var(--surface);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .email-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge-AUTO_LOG { background: var(--green-bg); color: var(--green); }
+    .badge-HUMAN_REVIEW { background: var(--amber-bg); color: var(--amber); }
+    .badge-EMERGENCY { background: var(--red-bg); color: var(--red); }
+    .badge-IDLE { background: #e2e8f0; color: #475569; }
+
+    .email-field { color: var(--muted); margin-bottom: 3px; }
+    .email-field strong { color: var(--text); }
+    .email-subject {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--petrol);
+      font-size: 0.96rem;
+    }
+    .email-body {
+      padding: 20px;
+      font-size: 0.94rem;
+      color: var(--text);
+      white-space: pre-line;
+      min-height: 210px;
+      background: #ffffff;
+    }
+    .triage-footer {
+      background: var(--petrol-light);
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--petrol-dark);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-inner, .grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Sadat Energy &amp; Versorgung GmbH</h1>
-        <div class="meta">Kundenmeldung &amp; Zählerstand-Triage (n8n + Groq KI)</div>
-      </div>
-      <span class="badge-ai">Live KI-Routing</span>
-    </header>
 
-    <div class="presets">
-      <button class="preset" type="button" onclick="loadPreset('normal')">1. Normaler Zählerstand (AUTO_LOG)</button>
-      <button class="preset" type="button" onclick="loadPreset('anomaly')">2. Anomalie / Sprung (HUMAN_REVIEW)</button>
-      <button class="preset" type="button" onclick="loadPreset('emergency')">3. Gasgeruch Notfall (EMERGENCY)</button>
-    </div>
-
-    <div class="grid">
-      <form class="card" id="triageForm">
-        <label for="webhookUrl">Webhook URL</label>
-        <input id="webhookUrl" type="url" value="http://localhost:5678/webhook/utility-triage" required />
-
-        <label for="customerId">Kundennummer</label>
-        <input id="customerId" type="text" value="CUST-101" required />
-
-        <label for="meterNumber">Zählernummer</label>
-        <input id="meterNumber" type="text" value="1ESY1160458921" required />
-
-        <label for="utilityType">Sparte</label>
-        <select id="utilityType">
-          <option value="Strom">Strom</option>
-          <option value="Gas">Gas</option>
-          <option value="Wasser">Wasser</option>
-        </select>
-
-        <label for="reportedValue">Abgelesener Wert</label>
-        <input id="reportedValue" type="number" step="any" value="14480.5" required />
-
-        <label for="message">Kundennachricht</label>
-        <textarea id="message" rows="3" required>Hier ist mein aktueller Zählerstand.</textarea>
-
-        <button class="submit" id="submitBtn" type="submit">An KI-Triage senden</button>
-      </form>
-
-      <div class="card" id="resultCard">
-        <div class="meta">Noch keine Anfrage gesendet. Wählen Sie einen Preset-Fall oder senden Sie das Formular ab.</div>
-      </div>
+  <div class="top-strip">
+    <div class="top-strip-inner">
+      <span><strong>Sadat Energy &amp; Versorgung GmbH</strong> · Privat- &amp; Geschäftskunden</span>
+      <span>24/7 Notdienst-Hotline: <strong>0800 112 44 90</strong> · KI-Kundenservice aktiv</span>
     </div>
   </div>
 
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark">SE</div>
+        <div class="brand-text">
+          <h1>Sadat Energy &amp; Versorgung</h1>
+          <p>Energie, die verbindet – Strom · Gas · Wasser</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <span>Tarife</span>
+        <span>Wärme</span>
+        <span>Photovoltaik</span>
+        <span class="active">Kundenservice &amp; Zählerstand</span>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h2>Zählerstand melden &amp; <span>direkte Rückmeldung</span> erhalten</h2>
+        <p>Übermitteln Sie Ihren aktuellen Zählerstand oder Ihr Anliegen online. Unser KI-gestützter Kundenservice prüft Ihre Angaben in Echtzeit und sendet Ihnen sofort Ihre Bestätigungs-E-Mail.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Automatische Plausibilitäts- &amp; Sicherheitsprüfung</h3>
+        <p>Normale Zählerstände werden direkt verbucht. Ungewöhnliche Verbrauchssprünge werden vor der Abrechnung geprüft, und Störungen werden sofort an unseren Bereitschaftsdienst geleitet.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="orange-banner">
+    <div class="orange-inner">
+      <strong>Ablesung der Zähler &amp; Online-Service</strong>
+      <span>Geben Sie Ihre Daten unten ein oder wählen Sie ein Beispiel-Szenario aus dem Dropdown-Menü.</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="section-intro">
+      <h2>Finden Sie hier Ihren passenden Service</h2>
+      <p>Wählen Sie Ihre Sparte, prüfen Sie Ihre Angaben und senden Sie Ihre Meldung ab.</p>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Customer Input Form -->
+      <section class="card">
+        <div class="card-title">
+          <span>1. Kundenmeldung erfassen</span>
+        </div>
+
+        <label>Sparte auswählen</label>
+        <div class="utility-selector" id="utilityCards">
+          <button type="button" class="util-btn active" data-utility="Strom" data-meter="1ESY1160442819">
+            <div class="icon-circle">⚡</div>
+            Strom
+          </button>
+          <button type="button" class="util-btn" data-utility="Gas" data-meter="2GAS8839201144">
+            <div class="icon-circle">🔥</div>
+            Erdgas
+          </button>
+          <button type="button" class="util-btn" data-utility="Wasser" data-meter="8WAS9920145521">
+            <div class="icon-circle">💧</div>
+            Wasser
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="scenarioSelect">Schnellauswahl: Szenario laden (oder unten frei bearbeiten)</label>
+          <select id="scenarioSelect">
+            <option value="normal">✅ Normaler Zählerstand – Strom (AUTO_LOG)</option>
+            <option value="spike">⚠️ Ungewöhnlicher Verbrauchssprung – Strom (HUMAN_REVIEW)</option>
+            <option value="gas_emergency">🚨 Gasgeruch im Keller – Erdgas (EMERGENCY)</option>
+            <option value="water_burst">🚨 Wasserrohrbruch im Heizungskeller – Wasser (EMERGENCY)</option>
+            <option value="custom">✏️ Eigene Eingabe / Freitext</option>
+          </select>
+        </div>
+
+        <form id="triageForm">
+          <input type="hidden" id="utilityType" value="Strom" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customerId">Kundennummer</label>
+              <input type="text" id="customerId" value="CUST-101" required />
+            </div>
+            <div class="form-group">
+              <label for="meterNumber">Zählernummer</label>
+              <input type="text" id="meterNumber" value="1ESY1160442819" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="meterReading">Abgelesener Zählerstand (kWh / m³)</label>
+            <input type="number" step="0.1" id="meterReading" value="14480.5" required />
+          </div>
+
+          <div class="form-group">
+            <label for="customerMessage">Ihre Nachricht an den Kundenservice</label>
+            <textarea id="customerMessage" required>Guten Tag, hier ist mein aktueller Stromzählerstand für diesen Monat. Vielen Dank!</textarea>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            Zählerstand &amp; Anfrage senden
+          </button>
+
+          <details class="webhook-toggle">
+            <summary>Technische Einstellungen (n8n Webhook URL)</summary>
+            <input type="url" id="webhookUrl" value="http://localhost:5678/webhook/utility-triage" />
+          </details>
+        </form>
+      </section>
+
+      <!-- Right: Live Customer Response Email Display -->
+      <section class="card">
+        <div class="card-title">
+          <span>2. Kunden-Antwort (E-Mail-Vorschau)</span>
+          <span class="badge badge-IDLE" id="laneBadge">BEREIT</span>
+        </div>
+
+        <div class="email-window">
+          <div class="email-header">
+            <div class="email-meta-row">
+              <span class="email-field"><strong>Von:</strong> Sadat Energy Kundenservice &lt;service@sadat-energy.de&gt;</span>
+              <span class="email-field" id="ticketDisplay">Ticket: —</span>
+            </div>
+            <div class="email-field"><strong>An:</strong> Kunde (<span id="emailToCustomer">CUST-101</span>)</div>
+            <div class="email-subject" id="emailSubject">Betreff: Ihre Rückmeldung erscheint hier direkt nach dem Absenden</div>
+          </div>
+
+          <div class="email-body" id="emailBody">Guten Tag,
+
+füllen Sie links das Formular aus oder wählen Sie ein Szenario aus dem Dropdown-Menü und klicken Sie auf „Zählerstand &amp; Anfrage senden“.
+
+Ihre persönliche Bestätigungs- und Antwort-E-Mail wird hier sofort angezeigt.</div>
+
+          <div class="triage-footer">
+            <span id="triageReason">Status: Wartet auf Eingabe</span>
+            <span id="triageSource">Quelle: —</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
   <script>
-    const presets = {
+    const SCENARIOS = {
       normal: {
+        utility: "Strom",
         customerId: "CUST-101",
-        meterNumber: "1ESY1160458921",
-        utilityType: "Strom",
-        reportedValue: 14480.5,
-        message: "Hier ist mein aktueller Zählerstand."
+        meterNumber: "1ESY1160442819",
+        reading: 14480.5,
+        message: "Guten Tag, hier ist mein aktueller Stromzählerstand für diesen Monat. Vielen Dank!"
       },
-      anomaly: {
-        customerId: "CUST-204",
-        meterNumber: "2GAS8839201144",
-        utilityType: "Gas",
-        reportedValue: 9999,
-        message: "Bitte Zählerstand verbuchen."
+      spike: {
+        utility: "Strom",
+        customerId: "CUST-101",
+        meterNumber: "1ESY1160442819",
+        reading: 29850,
+        message: "Hallo, ich habe heute meinen Stromzähler abgelesen. Keine Ahnung warum der Wert so hoch ist, ich war den ganzen letzten Monat im Urlaub. Bitte prüfen Sie das vor der Abrechnung."
       },
-      emergency: {
+      gas_emergency: {
+        utility: "Gas",
         customerId: "CUST-309",
         meterNumber: "2GAS8839201144",
-        utilityType: "Gas",
-        reportedValue: 4835,
-        message: "Hilfe, es riecht stark nach Gas im Keller!"
+        reading: 4835,
+        message: "Achtung, im Keller riecht es plötzlich stark nach Gas! Was sollen wir tun?"
+      },
+      water_burst: {
+        utility: "Wasser",
+        customerId: "CUST-512",
+        meterNumber: "8WAS9920145521",
+        reading: 412,
+        message: "Notfall! Im Heizungskeller ist gerade die Hauptwasserleitung geplatzt und Wasser läuft Richtung Sicherungskasten!"
       }
     };
 
-    function loadPreset(key) {
-      const p = presets[key];
-      document.getElementById("customerId").value = p.customerId;
-      document.getElementById("meterNumber").value = p.meterNumber;
-      document.getElementById("utilityType").value = p.utilityType;
-      document.getElementById("reportedValue").value = p.reportedValue;
-      document.getElementById("message").value = p.message;
+    const utilityButtons = document.querySelectorAll(".util-btn");
+    const utilityInput = document.getElementById("utilityType");
+    const scenarioSelect = document.getElementById("scenarioSelect");
+
+    function setUtility(util, meterOverride) {
+      utilityInput.value = util;
+      utilityButtons.forEach(btn => {
+        const isMatch = btn.dataset.utility === util;
+        btn.classList.toggle("active", isMatch);
+        if (isMatch && meterOverride) {
+          document.getElementById("meterNumber").value = meterOverride;
+        }
+      });
+    }
+
+    utilityButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        setUtility(btn.dataset.utility, btn.dataset.meter);
+      });
+    });
+
+    scenarioSelect.addEventListener("change", (e) => {
+      const data = SCENARIOS[e.target.value];
+      if (!data) return;
+      setUtility(data.utility, data.meterNumber);
+      document.getElementById("customerId").value = data.customerId;
+      document.getElementById("meterReading").value = data.reading;
+      document.getElementById("customerMessage").value = data.message;
+    });
+
+    function buildLocalFallback(payload) {
+      const msg = payload.customer_message.toLowerCase();
+      const ticket = "TCK-" + Math.floor(100000 + Math.random() * 900000);
+      if (msg.includes("gas") || msg.includes("rohrbruch") || msg.includes("wasserleitung") || msg.includes("feuer") || msg.includes("funken")) {
+        return {
+          ticket_id: ticket,
+          route_lane: "EMERGENCY",
+          reason: "Sicherheitskritische Meldung erkannt (Notdienst-Eskalation)",
+          draft_response_de: `Sehr geehrte Kundin, sehr geehrter Kunde,\n\nwir haben Ihre Notfallmeldung (${ticket}) sofort mit höchster Priorität an unseren 24/7-Bereitschaftsdienst weitergeleitet.\n\nBitte beachten Sie zu Ihrer Sicherheit:\n• Verlassen Sie umgehend den betroffenen Bereich / das Gebäude.\n• Betätigen Sie keine Lichtschalter, Klingeln oder Mobiltelefone im Gefahrenbereich.\n• Vermeiden Sie offenes Feuer und Funkenbildung.\n• Rufen Sie zusätzlich unseren Notdienst unter 0800 112 44 90 oder die 112 an.\n\nMit freundlichen Grüßen\nIhr Bereitschafts- & Kundenservice-Team\nSadat Energy & Versorgung GmbH`,
+          _source: "Browser-Demo-Fallback (n8n lokal nicht erreichbar)"
+        };
+      }
+      if (payload.reported_value > 22000 || payload.reported_value < 0) {
+        return {
+          ticket_id: ticket,
+          route_lane: "HUMAN_REVIEW",
+          reason: "Ungewöhnlicher Verbrauchssprung erkannt – Abrechnung vorsorglich pausiert",
+          draft_response_de: `Sehr geehrte Kundin, sehr geehrter Kunde,\n\nvielen Dank für die Übermittlung Ihres Zählerstands (${payload.reported_value}) für Ihre Zählernummer ${payload.meter_number}.\n\nDa der gemeldete Wert deutlich von Ihrem bisherigen Verbrauchsprofil abweicht, haben wir die automatische Abrechnung vorsorglich pausiert (Ticket ${ticket}). Ein Kundenbetreuer prüft den Wert kurzfristig.\n\nTipp: Antworten Sie gerne direkt auf diese E-Mail mit einem kurzen Foto Ihres Zählers, damit wir die Prüfung noch schneller abschließen können.\n\nMit freundlichen Grüßen\nIhr Kundenservice-Team\nSadat Energy & Versorgung GmbH`,
+          _source: "Browser-Demo-Fallback (n8n lokal nicht erreichbar)"
+        };
+      }
+      return {
+        ticket_id: ticket,
+        route_lane: "AUTO_LOG",
+        reason: "Zählerstand plausibel und innerhalb der historischen Baseline",
+        draft_response_de: `Sehr geehrte Kundin, sehr geehrter Kunde,\n\nvielen Dank für Ihre Meldung! Ihr aktueller ${payload.utility_type}-Zählerstand von ${payload.reported_value} (Zählernummer ${payload.meter_number}) wurde erfolgreich geprüft und unter der Vorgangsnummer ${ticket} in Ihrem Kundenkonto verbucht.\n\nEs sind keine weiteren Schritte erforderlich.\n\nMit freundlichen Grüßen\nIhr Kundenservice-Team\nSadat Energy & Versorgung GmbH`,
+        _source: "Browser-Demo-Fallback (n8n lokal nicht erreichbar)"
+      };
+    }
+
+    function renderEmail(data, customerId) {
+      const lane = data.route_lane || "HUMAN_REVIEW";
+      const ticket = data.ticket_id || "TCK-000000";
+      const badge = document.getElementById("laneBadge");
+
+      badge.className = "badge badge-" + lane;
+      badge.textContent = lane;
+
+      const subjects = {
+        AUTO_LOG: `Bestätigung Ihrer Zählerstandsmeldung (${ticket})`,
+        HUMAN_REVIEW: `Eingangsbestätigung & Prüfung Ihres Zählerstands (${ticket})`,
+        EMERGENCY: `WICHTIG: Sofortmaßnahmen & Notdienst-Einsatz (${ticket})`
+      };
+
+      document.getElementById("ticketDisplay").textContent = "Ticket: " + ticket;
+      document.getElementById("emailToCustomer").textContent = customerId;
+      document.getElementById("emailSubject").textContent = "Betreff: " + (subjects[lane] || `Ihre Anfrage (${ticket})`);
+      document.getElementById("emailBody").textContent = data.draft_response_de || data.reply || "Vielen Dank für Ihre Nachricht.";
+      document.getElementById("triageReason").textContent = "Klassifizierung: " + (data.reason || lane);
+      document.getElementById("triageSource").textContent = data._source || "Live: n8n + Groq AI";
     }
 
     document.getElementById("triageForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
-      const resultCard = document.getElementById("resultCard");
       const url = document.getElementById("webhookUrl").value.trim();
 
       const payload = {
-        company: "Sadat Energy & Versorgung GmbH",
         customer_id: document.getElementById("customerId").value.trim(),
         meter_number: document.getElementById("meterNumber").value.trim(),
         utility_type: document.getElementById("utilityType").value,
-        reported_value: Number(document.getElementById("reportedValue").value),
-        message: document.getElementById("message").value.trim()
+        reported_value: parseFloat(document.getElementById("meterReading").value),
+        customer_message: document.getElementById("customerMessage").value.trim()
       };
 
       btn.disabled = true;
-      btn.textContent = "KI klassifiziert...";
-      resultCard.innerHTML = '<div class="meta">Anfrage wird an n8n + Groq gesendet...</div>';
+      btn.textContent = "Wird geprüft & E-Mail erstellt...";
 
       try {
         const res = await fetch(url, {
@@ -147,20 +689,16 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        const lane = data.route_lane || "HUMAN_REVIEW";
-        resultCard.innerHTML = `
-          <span class="lane-pill ${lane}">${lane}</span>
-          <div><strong>Ticket:</strong> ${data.ticket_id || "-"} | <strong>Anomalie:</strong> ${data.anomaly_flag ? "Ja" : "Nein"}</div>
-          <div class="meta"><strong>KI-Begründung:</strong> ${data.reason || "-"}</div>
-          <label>Entwurf Kundenantwort (Deutsch)</label>
-          <div class="reply-box">${data.draft_response_de || ""}</div>
-        `;
+        data._source = "Live: n8n + Groq AI";
+        renderEmail(data, payload.customer_id);
       } catch (err) {
-        resultCard.innerHTML = `<div style="color:#f87171;"><strong>Fehler:</strong> ${err.message}</div>`;
+        const fallback = buildLocalFallback(payload);
+        renderEmail(fallback, payload.customer_id);
       } finally {
         btn.disabled = false;
-        btn.textContent = "An KI-Triage senden";
+        btn.textContent = "Zählerstand & Anfrage senden";
       }
     });
   </script>
