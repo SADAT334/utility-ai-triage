@@ -510,6 +510,15 @@
             <textarea id="customerMessage" required>Guten Tag, hier ist mein aktueller Stromzählerstand für diesen Monat. Vielen Dank!</textarea>
           </div>
 
+          <div class="form-group">
+            <label for="photoInput">Foto anhängen (optional – z. B. Zählerstand oder Schaden)</label>
+            <input type="file" id="photoInput" accept="image/*" style="border-radius: 14px; padding: 9px 14px; background: var(--surface);" />
+            <div id="photoPreviewWrap" style="display:none; margin-top:10px; align-items:center; gap:12px;">
+              <img id="photoPreview" alt="Vorschau" style="width:72px; height:72px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" />
+              <span id="photoMeta" style="font-size:0.82rem; color:var(--muted);"></span>
+            </div>
+          </div>
+
           <button type="submit" class="submit-btn" id="submitBtn">
             Zählerstand &amp; Anfrage senden
           </button>
@@ -667,17 +676,46 @@ Ihre persönliche Bestätigungs- und Antwort-E-Mail wird hier sofort angezeigt.<
       document.getElementById("triageSource").textContent = data._source || "Live: n8n + Groq AI";
     }
 
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const wrap = document.getElementById("photoPreviewWrap");
+      if (!file) { wrap.style.display = "none"; return; }
+      document.getElementById("photoPreview").src = URL.createObjectURL(file);
+      document.getElementById("photoMeta").textContent = `${file.name} (${Math.round(file.size / 1024)} KB) – bereit für KI-Bildprüfung & Google Drive`;
+      wrap.style.display = "flex";
+    });
+
     document.getElementById("triageForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
       const url = document.getElementById("webhookUrl").value.trim();
+
+      const photoFile = document.getElementById("photoInput").files[0];
+      let imageBase64 = null;
+      let imageName = null;
+      let imageMime = null;
+
+      if (photoFile) {
+        imageName = photoFile.name;
+        imageMime = photoFile.type || "image/jpeg";
+        imageBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(photoFile);
+        });
+      }
 
       const payload = {
         customer_id: document.getElementById("customerId").value.trim(),
         meter_number: document.getElementById("meterNumber").value.trim(),
         utility_type: document.getElementById("utilityType").value,
         reported_value: parseFloat(document.getElementById("meterReading").value),
-        customer_message: document.getElementById("customerMessage").value.trim()
+        customer_message: document.getElementById("customerMessage").value.trim(),
+        has_image: Boolean(photoFile),
+        image_name: imageName,
+        image_mime: imageMime,
+        image_base64: imageBase64
       };
 
       btn.disabled = true;
