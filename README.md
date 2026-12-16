@@ -61,7 +61,7 @@ An AI-powered customer message and meter-reading triage prototype built for Germ
 * `python-tests/` — Automated end-to-end verification suite testing all three triage lanes
 
 ### Quick Start (Local Testing)
-1. Start **n8n** locally on `http://localhost:5678` and ensure the `utility-triage` workflow is published.
+1. Open your **n8n** instance (hosted live on **n8n Cloud** at `https://sadat-triage.app.n8n.cloud` or locally on `http://localhost:5678`) and ensure the `utility-triage` workflow is published.
 2. Open the [Live Demo UI](https://www.sadatmahmud.com/utility-ai-triage/) (or open `frontend/index.html` locally) and click any preset button to test live AI routing.
 3. Run the automated Python verification suite:
    ```bash
